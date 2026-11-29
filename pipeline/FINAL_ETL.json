@@ -1,0 +1,67 @@
+{
+	"name": "FINAL_ETL",
+	"properties": {
+		"activities": [
+			{
+				"name": "Truncate_Staging",
+				"type": "Script",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"linkedServiceName": {
+					"referenceName": "etl_dw_1",
+					"type": "LinkedServiceReference"
+				},
+				"typeProperties": {
+					"scripts": [
+						{
+							"type": "Query",
+							"text": "BEGIN\nIF OBJECT_ID('stg.salesorderheader', 'U') IS NOT NULL\n TRUNCATE TABLE stg.salesorderheader;\nIF OBJECT_ID('stg.salesorderdetail', 'U') IS NOT NULL\n TRUNCATE TABLE stg.salesorderdetail;\nIF OBJECT_ID('stg.customer', 'U') IS NOT NULL\n TRUNCATE TABLE stg.customer;\nIF OBJECT_ID('stg.person', 'U') IS NOT NULL\nTRUNCATE TABLE stg.person;\nIF OBJECT_ID('stg.product', 'U') IS NOT NULL\n TRUNCATE TABLE stg.product;\nIF OBJECT_ID('stg.productsubcategory', 'U') IS NOT NULL\n TRUNCATE TABLE stg.productsubcategory;\nIF OBJECT_ID('stg.productcategory', 'U') IS NOT NULL\n TRUNCATE TABLE stg.productcategory;\nIF OBJECT_ID('stg.salesterritory', 'U') IS NOT NULL\n TRUNCATE TABLE stg.salesterritory;\nIF OBJECT_ID('stg.store', 'U') IS NOT NULL\n TRUNCATE TABLE stg.store;\nEND"
+						}
+					],
+					"scriptBlockExecutionTimeout": "02:00:00"
+				}
+			},
+			{
+				"name": "SELECT TABLES FROM OLTP",
+				"type": "Lookup",
+				"dependsOn": [
+					{
+						"activity": "Truncate_Staging",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": "SELECT\n t.TABLE_SCHEMA AS schema_name,\n t.TABLE_NAME AS table_name\nFROM INFORMATION_SCHEMA.TABLES t\nWHERE TABLE_TYPE = 'BASE TABLE'\nABLE_SCHEMA + '.' + t.TABLE_NAME) IN (\n 'Sales.SalesOrderDetail',\n 'Sales.Customer',\n 'Person.Person',\n 'Sales.Store',\n 'Production.Product',\n 'Production.ProductCategory',\n 'Sales.SalesTerritory'\n )\nORDER BY t.TABLE_SCHEMA, t.TABLE_NAME;",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "AzureSqlTable1",
+						"type": "DatasetReference"
+					},
+					"firstRowOnly": false
+				}
+			}
+		],
+		"annotations": []
+	}
+}
