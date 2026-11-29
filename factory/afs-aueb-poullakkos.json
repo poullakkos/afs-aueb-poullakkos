@@ -1,0 +1,16 @@
+{
+	"name": "afs-aueb-poullakkos",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "austriaeast",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "0e1848e7-c138-4309-bf48-515c65fc93e8",
+		"tenantId": "d9c8dee3-558b-483d-b502-d31fa0cb24de"
+	}
+}
