@@ -60,6 +60,19 @@
 					},
 					"firstRowOnly": false
 				}
+			},
+			{
+				"name": "Loop_OLTP",
+				"type": "ForEach",
+				"dependsOn": [
+					{
+						"activity": "SELECT TABLES FROM OLTP",
+						"dependencyConditions": [
+							"Completed"
+						]
+					}
+				],
+				"userProperties": []
 			}
 		],
 		"annotations": []
